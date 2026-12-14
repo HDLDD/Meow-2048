@@ -87,7 +87,8 @@ assert.deepEqual(await readBoard(),lobby);
 await act('levels');await p.locator('[data-act=choose][data-value="0"]').click();
 assert.deepEqual(await readBoard(),stored.board);
 await act('restart');await act('close');assert.deepEqual(await readBoard(),stored.board);
-await act('restart');await act('new');assert.deepEqual(await readBoard(),lobby);
+await act('restart');await act('new');assert.deepEqual((await readBoard()).filter(Boolean),[2,2]);
+await p.reload();assert.deepEqual((await readBoard()).filter(Boolean),[2,2]);
 assert.ok((await getState()).records[0]>0);
 await act('scenes');await checkImages(p);await p.locator('[data-act=scene][data-value="2"]').click();
 await p.reload();assert.equal((await getState()).scene,2);
@@ -117,7 +118,7 @@ assert.equal((await stateGame()).won,false);await p.keyboard.press('a');await p.
 assert.equal((await getState()).level,1);
 const stuck=Array.from({length:19},(_,i)=>2**(i+1));
 await setGame({board:stuck});await p.waitForSelector('[data-act=new]');await act('new');
-assert.deepEqual(await readBoard(),lobby);
+assert.deepEqual((await readBoard()).filter(Boolean),[2,2]);
 await act('levels');await p.locator('[data-act=choose][data-value="5"]').click();
 await setGame({steps:4});await p.keyboard.press('d');await wait();
 assert.equal((await stateGame()).board.filter(Boolean).length,move(lobby,0).board.filter(Boolean).length+2);
@@ -142,3 +143,4 @@ await m.screenshot({path:'dev/test-mobile.png',scale:'css'});
 assert.deepEqual(errors,[]);console.log('mobile touch screen OK; no network or runtime errors');
 }finally{await b.close()}
 })().catch(e=>{console.error(e,errors);process.exitCode=1});
+
