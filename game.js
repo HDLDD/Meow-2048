@@ -451,7 +451,7 @@ function advance(dir,plan){
         busy=false;
         show('第 '+(state.level+1)+' 关通过！',icon(level().goal,'reward')+
           `<p>合成了 ${level().goal} 的${catName(level().goal)}，得分 ${game.score}</p>`+
-          actions(button('continue','继续合成'),state.level+1<levels.length?button('next','下一关',true):button('album','查看图鉴',true)));
+          actions(button('restart','重开本关'),button('continue','继续合成'),state.level+1<levels.length?button('next','下一关',true):button('album','查看图鉴',true)));
       },t?780:0);
     }else{
       busy=false;
@@ -516,13 +516,22 @@ async function handle(act,el){
     case 'restart':
       show('重新开始本关？','<p>本局进度将清空，最高分、图鉴和其他关卡都会保留。</p>'+
         actions(button('close','取消'),button('new','重新开始',true)));break;
-    case 'new':state.games[state.level]=start();select(state.level);break;
+    case 'new':
+      queue=[];
+      state.games[state.level]={
+        ...start(),
+        board:spawn(spawn(Array(cells.length).fill(0),0).board,0).board
+      };
+      select(state.level);
+      toast('本关已重新开始');
+      break;
     case 'next':select(state.level+1);break;
     case 'levels':
       show('选择关卡','<div class="grid stages">'+levels.map(({goal,difficulty},i)=>
         `<button class="choice ${i===state.level?'selected':''} ${state.cleared.includes(i)?'cleared':''}" data-act="choose" data-value="${i}">
         第 ${i+1} 关${icon(goal)}<span>${goal}</span><small>${difficulty}</small></button>`).join('')+
-        '</div><p>各关进度独立保存，随时可以回来继续。</p><p>第 3 至 6 关分别每 12、9、7、5 步多来一只猫。</p>');break;
+        '</div><p>各关进度独立保存，随时可以回来继续。</p><p>第 3 至 6 关分别每 12、9、7、5 步多来一只猫。</p>'+
+        actions(button('restart','重开第 '+(state.level+1)+' 关')));break;
     case 'choose':select(Number(el.dataset.value));break;
     case 'album':
       state.unread=false;info();save();
