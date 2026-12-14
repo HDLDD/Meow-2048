@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#bee8ff">
+<title>喵喵2048 · 毛绒蜂巢</title>
+<meta name="description" content="沿六个方向滑动，合成会挥爪的毛绒猫咪。">
+<link rel="apple-touch-icon" href="assets/touch.png">
+<link rel="canonical" href="https://meow-honeycomb-2048.maple-park-7814.chatgpt.site/">
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/c4.webp">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="honey" x2=".3" y2="1"><stop stop-color="#ffdf5b"/><stop offset="1" stop-color="#ff9a20"/></linearGradient>
+  <symbol id="star" viewBox="0 0 32 32"><path d="M13.3 4Q16-.6 18.7 4L22 10L29 11.4Q33 12.1 30 16L25.5 20.6L26.1 27Q26.6 31.6 22.2 29.7L16 26.6L9.8 29.7Q5.4 31.6 5.9 27L6.5 20.6L2 16Q-1 12.1 3 11.4L10 10Z" fill="url(#honey)" stroke="#e79428" stroke-width="1.45"/><path d="M11 13L13 12L16 6" fill="none" stroke="#ffffa9" stroke-linecap="round" stroke-width="2.4"/></symbol>
+  <symbol id="cup" viewBox="0 0 32 32">
+    <path d="M8 6H2Q1 17 12 17M24 6H30Q31 17 20 17" fill="none" stroke="#e89a32" stroke-width="3"/>
+    <path d="M7 3H25Q25 18 18 20V25H22Q25 25 25 29H7Q7 25 10 25H14V20Q7 18 7 3Z" fill="url(#honey)" stroke="#de8c2f" stroke-width="1.6" stroke-linejoin="round"/>
+    <path d="M16 6L17.5 9.3 21 9.6 18.3 12 19 15.4 16 13.7 13 15.4 13.7 12 11 9.6 14.5 9.3Z" fill="#fff6b3"/>
+  </symbol>
+  <symbol id="restart" viewBox="0 0 24 24"><path d="M3.5 4v6h6M4 10a8.5 8.5 0 1 1 .9 6"/></symbol>
+  <symbol id="on" viewBox="0 0 24 24"><path d="M2.7 9h3L11 4.5v15L5.7 15h-3Z" fill="currentColor"/><path d="M15 8.5a5.2 5.2 0 0 1 0 7M18.4 5a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="off" viewBox="0 0 24 24"><path d="M2.7 9h3L11 4.5v15L5.7 15h-3Z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="help" viewBox="0 0 24 24"><path d="M7.4 7.5a4.6 4.1 0 1 1 7 3.6C12.3 12.3 12 12.8 12 15" stroke-width="3.5"/><circle cx="12" cy="20" r="1.8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="swipe" viewBox="0 0 32 32"><path d="M4 8.5Q16 1 28 8.5M4 4v5l5 .5M28 4v5l-5 .5"/><path d="M11 29 5 21q-1.3-3 2-3.3L12 21.5V11a2.2 2.2 0 1 1 4.4 0v6q2.8-3 4.6 0 2.3-1.5 4 1 4 0 3 5l-1.8 6" fill="#fff8e6"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+</defs></svg>
+<div id="landscape"></div>
+<template id="share-code"><img class="qr" src="assets/share.png" alt="扫码打开喵喵2048"></template>
+<main>
+  <h1><img src="assets/logo.webp" alt="喵喵2048"></h1>
+  <div class="tools">
+    <button class="soft" data-act="share" aria-label="分享游戏" title="分享游戏"><svg class="line" viewBox="0 0 24 24"><path d="M8 10.5 15 6.5M8 13.5 15 17.5"/><circle cx="5.5" cy="12" r="3.3"/><circle cx="18" cy="4.8" r="3.2"/><circle cx="18" cy="19.2" r="3.2"/></svg></button>
+    <button class="soft" data-act="sound" aria-label="关闭音效" title="关闭音效"><svg class="line"><use href="#on"/></svg></button>
+    <button class="soft" data-act="restart" aria-label="重新开始" title="重新开始"><svg class="line"><use href="#restart"/></svg></button>
+    <button class="soft" data-act="help" aria-label="玩法说明" title="玩法说明"><svg class="line"><use href="#help"/></svg></button>
+  </div>
+  <div class="play">
+    <section class="stats" aria-label="本关成绩">
+      <button class="mascot" data-act="pet" aria-label="摸摸小橘"><span class="buddy"><span class="ears" aria-hidden="true"></span><img src="assets/mascot.webp" alt=""><img class="sleep" src="assets/happy.webp" alt=""></span></button>
+      <div class="sheet soft seam">
+        <button class="mission" data-act="levels">
+          <span id="level">第 1 关</span>
+          <span class="goal">目标<img id="targetCat" alt=""><b id="target"></b></span>
+        </button>
+        <div class="value"><span><svg><use href="#star"/></svg>得分</span><b id="score" aria-live="polite">0</b></div>
+        <div class="value best"><span><svg><use href="#cup"/></svg>最高分</span><b id="best">0</b></div>
+      </div>
+    </section>
+    <section id="board" aria-label="六边形蜂巢棋盘，滑动合成，轻触摸猫">
+      <div id="tiles"></div>
+      <div id="notice" role="status"></div>
+    </section>
+    <nav aria-label="游戏菜单">
+      <button class="soft" data-act="levels"><img src="assets/levels.webp" alt="">关卡</button>
+      <button class="soft" data-act="album"><img src="assets/album.webp" alt="">图鉴<i id="new" hidden></i></button>
+      <button class="soft" data-act="scenes"><img src="assets/scenes.webp" alt="">背景</button>
+      <button class="soft" data-act="undo"><img src="assets/undo.webp" alt="">撤回</button>
+    </nav>
+  </div>
+  <button class="hint" data-act="help"><svg class="line"><use href="#swipe"/></svg><span>向六个方向滑动，合成相同的猫咪</span></button>
+</main>
+<dialog aria-labelledby="heading">
+  <div class="modal soft seam">
+    <button class="close" data-act="close" aria-label="关闭"><svg class="line"><use href="#close"/></svg></button>
+    <h2 id="heading"></h2>
+    <div id="content"></div>
+  </div>
+</dialog>
+<script src="engine.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+</body></html>
+
